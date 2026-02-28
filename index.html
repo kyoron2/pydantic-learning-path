@@ -1,1 +1,60 @@
-PCFET0NUW... [实际 HTML 内容]
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>Pydantic 进阶精通学习路径</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+  <style>
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial; background: #f6f8fa; color: #24292f; }
+    header { background: #24292f; color: white; padding: 16px 24px; }
+    header h1 { margin: 0; font-size: 20px; }
+    header p { margin: 4px 0 0; opacity: 0.8; }
+    .progress { background: #ffffff; border-bottom: 1px solid #d0d7de; padding: 10px 24px; font-weight: bold; }
+    .container { display: flex; height: calc(100vh - 96px); }
+    .sidebar { width: 320px; border-right: 1px solid #d0d7de; background: #ffffff; overflow-y: auto; padding: 16px; }
+    .content { flex: 1; padding: 24px; overflow-y: auto; }
+    .section { margin-bottom: 12px; }
+    .section-title { font-weight: bold; cursor: pointer; padding: 6px; background: #f6f8fa; border-radius: 6px; }
+    .steps { margin-left: 12px; margin-top: 6px; }
+    .step { display: flex; align-items: center; gap: 6px; margin: 6px 0; cursor: pointer; }
+    .step.locked { color: #8c959f; cursor: not-allowed; }
+    .step.locked input { pointer-events: none; }
+    .step input { cursor: pointer; }
+    pre { background: #f6f8fa; padding: 12px; border-radius: 6px; overflow-x: auto; }
+    .tag { display: inline-block; background: #ddf4ff; color: #0969da; padding: 2px 8px; border-radius: 12px; font-size: 12px; margin-right: 6px; }
+    .export-btn { margin-top: 16px; padding: 8px 12px; background: #2da44e; color: white; border: none; border-radius: 6px; cursor: pointer; }
+  </style>
+</head>
+<body>
+<header>
+  <h1>Pydantic 进阶精通学习路径</h1>
+  <p>适合 Django 后端 · 进阶精通 · 约 19.5 小时</p>
+</header>
+<div class="progress">学习进度：<span id="progressText">0%</span></div>
+<div class="container">
+  <div class="sidebar" id="sidebar"></div>
+  <div class="content" id="content">
+    <h2>欢迎</h2>
+    <p>请从左侧选择一个学习步骤。</p>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script>
+const STORAGE_KEY = "pydantic_progress_v1";
+const steps = [
+  { id: "s1", section: "Type Hints 强化", title: "Python 类型注解基础回顾", objectives: ["理解 Any / Union / Optional"], deliverable: "完整注解的小函数库", resources: ["https://docs.python.org/3/library/typing.html"], code: "from typing import Optional, Union\n\ndef get_user_name(user_id: Union[int, str]) -> Optional[str]:\n    if not user_id:\n        return None\n    return str(user_id)" },
+  { id: "s2", section: "Type Hints 强化", title: "高级类型：Generic / Literal / TypedDict", objectives: ["掌握泛型和字面量约束"], deliverable: "泛型容器示例", resources: ["https://docs.python.org/3/library/typing.html"], code: "from typing import TypeVar, Generic, Literal\n\nT = TypeVar(\"T\")\n\nclass Box(Generic[T]):\n    def __init__(self, value: T):\n        self.value = value\n\nMode = Literal[\"dev\", \"prod\"]" },
+  { id: "s3", section: "Type Hints 强化", title: "Annotated 与元数据约束", objectives: ["理解 Annotated 的作用"], deliverable: "Annotated 参数示例", resources: ["https://docs.pydantic.dev/latest/usage/types/annotated_types/"], code: "from typing_extensions import Annotated\nfrom pydantic import BaseModel, Field\n\nclass User(BaseModel):\n    age: Annotated[int, Field(ge=0, le=150)]" },
+  { id: "s4", section: "Pydantic 核心", title: "第一个 Pydantic 模型", objectives: ["BaseModel 基础"], deliverable: "User 模型", resources: ["https://docs.pydantic.dev"], code: "from pydantic import BaseModel\n\nclass User(BaseModel):\n    id: int\n    name: str" },
+  { id: "s5", section: "Pydantic 核心", title: "Field 与默认值控制", objectives: ["Field 约束", "default_factory"], deliverable: "Product 模型", resources: ["https://docs.pydantic.dev/latest/api/fields/"], code: "from pydantic import BaseModel, Field\n\nclass Product(BaseModel):\n    name: str = Field(min_length=3)\n    price: float = Field(gt=0)" },
+  { id: "s6", section: "Pydantic 核心", title: "模型配置 ConfigDict", objectives: ["extra / frozen / validate_assignment"], deliverable: "配置实验模型", resources: ["https://docs.pydantic.dev/latest/api/config/"], code: "from pydantic import BaseModel, ConfigDict\n\nclass User(BaseModel):\n    model_config = ConfigDict(extra=\"forbid\", frozen=True)\n    id: int" },
+  { id: "s7", section: "验证机制", title: "字段验证器 field_validator", objectives: ["字段级校验"], deliverable: "邮箱校验", resources: ["https://docs.pydantic.dev/latest/usage/validators/"], code: "from pydantic import BaseModel, field_validator\n\nclass User(BaseModel):\n    email: str\n\n    @field_validator(\"email\")\n    def check_email(cls, v):\n        if \"@\" not in v:\n            raise ValueError(\"invalid email\")\n        return v" },
+  { id: "s8", section: "验证机制", title: "多字段交叉验证", objectives: ["model_validator"], deliverable: "时间区间模型", resources: ["https://docs.pydantic.dev/latest/usage/validators/"], code: "from pydantic import BaseModel, model_validator\nfrom datetime import datetime\n\nclass Period(BaseModel):\n    start: datetime\n    end: datetime\n\n    @model_validator(mode=\"after\")\n    def check_order(self):\n        if self.end <= self.start:\n            raise ValueError(\"end must be after start\")\n        return self" },
+  { id: "s9", section: "验证机制", title: "自定义错误信息", objectives: ["更友好的错误"], deliverable: "投资比例校验", resources: ["https://docs.pydantic.dev"], code: "from pydantic import BaseModel, model_validator\n\nclass Portfolio(BaseModel):\n    a: float\n    b: float\n\n    @model_validator(mode=\"after\")\n    def check_sum(self):\n        if self.a + self.b != 1:\n            raise ValueError(\"sum must be 1\")\n        return self" },
+  { id: "s10", section: "高级模型", title: "自定义类型", objectives: ["__get_validators__"], deliverable: "自定义 ID 类型", resources: ["https://docs.pydantic.dev"], code: "class UserID(str):\n    @classmethod\n    def __get_validators__(cls):\n        yield cls.validate\n\n    @classmethod\n    def validate(cls, v):\n        if not str(v).startswith(\"U-\"):\n            raise ValueError(\"invalid user id\")\n        return cls(v)" },
+  { id: "s11", section: "高级模型", title: "泛型模型 GenericModel", objectives: ["Response[T]"], deliverable: "通用响应模型", resources: ["https://docs.pydantic.dev"], code: "from typing import Generic, TypeVar\nfrom pydantic import BaseModel\n\nT = TypeVar(\"T\")\n\nclass Response(BaseModel, Generic[T]):\n    data: T" },
+  { id: "s12", section: "高级模型", title: "递归模型", objectives: ["ForwardRef"], deliverable: "树结构", resources: ["https://docs.pydantic.dev"], code: "from typing import List, Optional\nfrom pydantic import BaseModel\n\nclass Node(BaseModel):\n    name: str\n    children: Optional[List[\"Node\"]] = None\n\nNode.model_rebuild()" },
+  { id: "s13", section: "高级模型", title: "模型继承与混入", objectives: ["复用字段"], deliverable: "DTO 基类", resources: [], code: "from pydantic import BaseModel\nfrom datetime import datetime\n\nclass TimestampMixin(BaseModel):\n    created_at: datetime" },
+  { id: "s14", section: "高级模型", title: "动态模型 create_model", objectives: ["运行时模型"], deliverable: "动态表单模型", resources: [], code: "from pydantic import create_model\n\nDynamic = create_model(\"Dynamic\", name=(str, ...
